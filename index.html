@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Games - Panel de Creadores</title>
+    <style>
+        :root {
+            --primary: #6200ea;
+            --accent: #03dac6;
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --text: #ffffff;
+            --overlay: rgba(0, 0, 0, 0.9);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Modales */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 2.5rem;
+            border-radius: 20px;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(98, 0, 234, 0.3);
+            border: 1px solid var(--primary);
+        }
+
+        .hidden { display: none !important; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #3700b3);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; }
+        .welcome-msg { font-style: italic; color: var(--accent); }
+
+        main {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .section-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .upload-form { display: grid; gap: 1rem; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #2a2a2a;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: var(--accent);
+            color: #000;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { transform: scale(1.02); filter: brightness(1.1); }
+        button:disabled { background-color: #555; cursor: not-allowed; }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-item {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary);
+            position: relative;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .comment-section {
+            margin-top: 3rem;
+            border-top: 1px solid #444;
+            padding-top: 2rem;
+        }
+
+        .comment-box {
+            background: #252525;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<div id="screen1" class="welcome-overlay">
+    <div class="modal-content">
+        <h2 style="color: var(--accent);">Página Creada</h2>
+        <p>Esta página fue desarrollada por los desarrolladores independientes:</p>
+        <h3 style="color: var(--primary);">Jhon Romero y Franklin Torres</h3>
+        <button onclick="showScreen2()">Continuar</button>
+    </div>
+</div>
+
+<div id="screen2" class="welcome-overlay hidden">
+    <div class="modal-content">
+        <h2>Antes de continuar</h2>
+        <p>Necesitamos que sepas que estos APKs son creados con aplicaciones distintas y los programas son desarrollados de forma independiente.</p>
+        <div style="margin: 20px 0; text-align: left; display: flex; align-items: center; gap: 10px;">
+            <input type="checkbox" id="termsCheck" style="width: 20px; height: 20px;" onchange="toggleContinue()">
+            <label for="termsCheck">Aceptar términos y condiciones</label>
+        </div>
+        <button id="btnFinalContinue" onclick="enterSite()" disabled>Continuar</button>
+    </div>
+</div>
+
+<header>
+    <h1>Easy Games</h1>
+    <p class="welcome-msg">¡Bienvenidos, creadores!</p>
+</header>
+
+<main>
+    <section class="section-card">
+        <h2>Subir Nuevo Proyecto</h2>
+        <form class="upload-form" id="gameForm">
+            <input type="text" id="gameName" placeholder="Nombre del Juego" required>
+            <textarea id="gameDesc" placeholder="Descripción breve" rows="2"></textarea>
+            <input type="file" id="gameFile" accept=".apk,.html,.zip" required>
+            <button type="submit">Publicar en Easy Games</button>
+        </form>
+    </section>
+
+    <section class="section-card">
+        <h2>Juegos Publicados</h2>
+        <input type="text" id="searchInput" placeholder="🔍 Buscar juegos..." onkeyup="filterGames()" style="margin-bottom: 20px;">
+        <div class="games-grid" id="gamesList">
+            </div>
+    </section>
+
+    <section class="section-card comment-section">
+        <h2>Comunidad</h2>
+        <form id="commentForm">
+            <input type="text" id="userName" placeholder="Tu nombre" required style="margin-bottom: 10px;">
+            <textarea id="userComment" placeholder="Escribe un comentario..." rows="2" required></textarea>
+            <button type="submit" style="background: var(--primary); color: white; margin-top: 10px;">Enviar</button>
+        </form>
+        <div id="commentsContainer" style="margin-top: 20px;">
+            </div>
+    </section>
+</main>
+
+<script>
+    // --- LÓGICA DE NAVEGACIÓN ---
+    function showScreen2() {
+        document.getElementById('screen1').classList.add('hidden');
+        document.getElementById('screen2').classList.remove('hidden');
+    }
+
+    function toggleContinue() {
+        document.getElementById('btnFinalContinue').disabled = !document.getElementById('termsCheck').checked;
+    }
+
+    function enterSite() {
+        document.getElementById('screen2').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    document.body.style.overflow = 'hidden';
+
+    // --- SISTEMA DE ALMACENAMIENTO (SAVE SYSTEM) ---
+
+    // Cargar datos al iniciar
+    document.addEventListener('DOMContentLoaded', () => {
+        loadGames();
+        loadComments();
+    });
+
+    // --- GESTIÓN DE JUEGOS ---
+    const gameForm = document.getElementById('gameForm');
+    gameForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const newGame = {
+            id: Date.now(),
+            name: document.getElementById('gameName').value,
+            desc: document.getElementById('gameDesc').value,
+            fileName: document.getElementById('gameFile').files[0].name
+        };
+
+        const games = JSON.parse(localStorage.getItem('eg_games') || '[]');
+        games.push(newGame);
+        localStorage.setItem('eg_games', JSON.stringify(games));
+        
+        addGameToDOM(newGame);
+        gameForm.reset();
+        alert('¡Juego publicado con éxito!');
+    });
+
+    function loadGames() {
+        const games = JSON.parse(localStorage.getItem('eg_games') || '[]');
+        // Juego por defecto si está vacío
+        if(games.length === 0) {
+            addGameToDOM({name: "Survival Zombie", desc: "Versión inicial", fileName: "survival.apk"});
+        } else {
+            games.forEach(game => addGameToDOM(game));
+        }
+    }
+
+    function addGameToDOM(game) {
+        const div = document.createElement('div');
+        div.className = 'game-item';
+        div.innerHTML = `
+            <h3>${game.name}</h3>
+            <p>${game.desc || 'Sin descripción'}</p>
+            <small style="color: var(--accent)">Archivo: ${game.fileName}</small><br>
+            <a href="#" class="download-btn">Descargar</a>
+        `;
+        document.getElementById('gamesList').appendChild(div);
+    }
+
+    // --- GESTIÓN DE COMENTARIOS ---
+    const commentForm = document.getElementById('commentForm');
+    commentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const newComment = {
+            user: document.getElementById('userName').value,
+            text: document.getElementById('userComment').value,
+            date: new Date().toLocaleDateString()
+        };
+
+        const comments = JSON.parse(localStorage.getItem('eg_comments') || '[]');
+        comments.unshift(newComment); // Los nuevos arriba
+        localStorage.setItem('eg_comments', JSON.stringify(comments));
+        
+        renderComments();
+        commentForm.reset();
+    });
+
+    function loadComments() {
+        renderComments();
+    }
+
+    function renderComments() {
+        const container = document.getElementById('commentsContainer');
+        const comments = JSON.parse(localStorage.getItem('eg_comments') || '[]');
+        
+        container.innerHTML = ''; // Limpiar
+        
+        // Comentario de Admin fijo
+        container.innerHTML = `
+            <div class="comment-box">
+                <strong>Admin_Jhon:</strong>
+                <p>¡Bienvenidos a la zona de comentarios!</p>
+            </div>
+        `;
+
+        comments.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'comment-box';
+            div.innerHTML = `<strong>${c.user}:</strong> <small>(${c.date})</small><p>${c.text}</p>`;
+            container.appendChild(div);
+        });
+    }
+
+    // Buscador
+    function filterGames() {
+        let input = document.getElementById('searchInput').value.toLowerCase();
+        let items = document.getElementsByClassName('game-item');
+        for (let item of items) {
+            let title = item.querySelector('h3').innerText.toLowerCase();
+            item.style.display = title.includes(input) ? "" : "none";
+        }
+    }
+</script>
+
+</body>
+</html>
